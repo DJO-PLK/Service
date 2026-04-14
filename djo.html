@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BK Service - Connexion</title>
+    <link rel="stylesheet" href="djo.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Écran Initial: Avez-vous un compte? -->
+        <div class="welcome-section" id="choiceSection">
+            <div class="welcome-content">
+                <h1>Bienvenue chez<br><span class="brand">BK Service</span></h1>
+                <p>La droiture et le chemin du succès</p>
+                <p style="margin-top: 30px; font-size: 1.2em; color: #666;">Avez-vous un compte BK Service?</p>
+                <button class="btn-primary" onclick="switchToLogin()" style="margin-top: 20px;">Oui, Je me connecte</button>
+                <button class="btn-secondary" onclick="switchToRegister()">Non, Je m'inscris</button>
+            </div>
+        </div>
+
+        <!-- Section Connexion -->
+        <div class="auth-section login-section" id="loginSection" style="display: none;">
+            <div class="auth-card">
+                <h2>Connexion</h2>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Mot de passe</label>
+                        <input type="password" id="loginPassword" name="password" required>
+                    </div>
+                    <button type="submit" class="btn-primary btn-block">Se Connecter</button>
+                </form>
+                <p class="switch-text">Pas encore de compte? <a href="#" onclick="switchToRegister()">S'inscrire</a></p>
+                <p class="switch-text"><a href="#" onclick="switchToForgotPassword()">Mot de passe oublié?</a></p>
+                <button class="btn-back" onclick="switchToChoice()">← Retour</button>
+            </div>
+        </div>
+
+        <!-- Section Mot de Passe Oublié -->
+        <div class="auth-section forgotpassword-section" id="forgotPasswordSection" style="display: none;">
+            <div class="auth-card">
+                <h2>Récupérer Mot de Passe</h2>
+                <form id="forgotPasswordForm" onsubmit="handleForgotPassword(event)">
+                    <p style="color: #666; margin-bottom: 20px; font-size: 0.95em;">Entrez votre email pour récupérer votre mot de passe</p>
+                    <div class="form-group">
+                        <label for="forgotEmail">Email</label>
+                        <input type="email" id="forgotEmail" name="email" required>
+                    </div>
+                    <button type="submit" class="btn-primary btn-block">Récupérer Mot de Passe</button>
+                </form>
+                <p class="switch-text">Vous vous souvenez? <a href="#" onclick="switchToLogin()">Se connecter</a></p>
+                <button class="btn-back" onclick="switchToChoice()">← Retour</button>
+            </div>
+        </div>
+
+        <!-- Section Inscription -->
+        <div class="auth-section register-section" id="registerSection" style="display: none;">
+            <div class="auth-card">
+                <h2>Inscription</h2>
+                <form id="registerForm" onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label for="registerName">Nom Complet</label>
+                        <input type="text" id="registerName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Mot de passe</label>
+                        <input type="password" id="registerPassword" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerConfirm">Confirmer le mot de passe</label>
+                        <input type="password" id="registerConfirm" name="confirm" required>
+                    </div>
+                    <button type="submit" class="btn-primary btn-block">S'inscrire</button>
+                </form>
+                <p class="switch-text">Vous avez déjà un compte? <a href="#" onclick="switchToLogin()">Se connecter</a></p>
+                <button class="btn-back" onclick="switchToChoice()">← Retour</button>
+            </div>
+        </div>
+
+        <!-- Message de notification -->
+        <div class="notification" id="notification"></div>
+    </div>
+
+    <script src="djo.js"></script>
+</body>
+
+</html>

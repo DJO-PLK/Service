@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BK Service - Rapport Quotidien</title>
+    <link rel="stylesheet" href="djo.css">
+    <style>
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .dashboard-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dashboard-header h1 {
+            color: #333;
+            margin: 0;
+        }
+        
+        .button-nav {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .btn-back {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .btn-back:hover {
+            background: #764ba2;
+        }
+        
+        .logout-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .logout-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .date-selector {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .date-selector input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        
+        .date-selector button {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .date-selector button:hover {
+            background: #764ba2;
+        }
+        
+        .report-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .report-title {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .stat-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        .report-details {
+            margin-bottom: 30px;
+        }
+        
+        .report-details h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .detail-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .detail-item label {
+            color: #666;
+            font-size: 0.9em;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .detail-item value {
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .table-container {
+            margin-top: 30px;
+            overflow-x: auto;
+        }
+        
+        .table-container h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-export {
+            background: #4caf50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .btn-export:hover {
+            background: #45a049;
+        }
+        
+        .btn-print {
+            background: #2196F3;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .btn-print:hover {
+            background: #0b7dda;
+        }
+        
+        @media print {
+            .dashboard-header,
+            .date-selector,
+            .button-nav,
+            .logout-btn,
+            .btn-export,
+            .btn-print,
+            .button-group {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            table {
+                font-size: 0.9em;
+            }
+            th,
+            td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1>📊 Rapport Quotidien</h1>
+                <p style="color: #666; margin-top: 5px;">Compte rendu des véhicules enregistrés</p>
+            </div>
+            <div class="button-nav">
+                <a href="accueil.html" class="btn-back">← Accueil</a>
+                <a href="enregistrement.html" class="btn-back" style="background: #4caf50;">Tous les Enregistrements</a>
+                <button class="logout-btn" onclick="logout()">Se Déconnecter</button>
+            </div>
+        </div>
+
+        <!-- Sélecteur de date -->
+        <div class="date-selector">
+            <label for="dateFilter">Sélectionner une date:</label>
+            <input type="date" id="dateFilter">
+            <button onclick="filterByDate()">🔍 Filtrer</button>
+            <button onclick="resetToToday()" style="background: #ff9800;">📅 Aujourd'hui</button>
+        </div>
+
+        <!-- Rapport -->
+        <div class="report-container">
+            <h2 class="report-title">📋 Rapport de la Journée</h2>
+
+            <!-- Statistiques principales -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Véhicules</h3>
+                    <p class="value" id="totalVehicles">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Montant Total DGI</h3>
+                    <p class="value" id="totalAmount">0 $</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Type Dominant</h3>
+                    <p class="value" id="dominantType">-</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Marque Dominante</h3>
+                    <p class="value" id="dominantBrand">-</p>
+                </div>
+            </div>
+
+            <!-- Détails du jour -->
+            <div class="report-details">
+                <h3>📌 Détails Principaux</h3>
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>Date du Rapport:</label>
+                        <value id="reportDate">-</value>
+                    </div>
+                    <div class="detail-item">
+                        <label>Montant Moyen par Véhicule:</label>
+                        <value id="averageAmount">0 $</value>
+                    </div>
+                    <div class="detail-item">
+                        <label>Marchandise la Plus Fréquente:</label>
+                        <value id="topMerchandise">-</value>
+                    </div>
+                    <div class="detail-item">
+                        <label>Nombre de Types de Camions:</label>
+                        <value id="numCamionTypes">0</value>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tableau des véhicules du jour -->
+            <div class="table-container">
+                <h3>🚚 Véhicules Enregistrés</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Heure</th>
+                            <th>Plaque</th>
+                            <th>Type</th>
+                            <th>Marque</th>
+                            <th>Marchandise</th>
+                            <th>Déclarant</th>
+                            <th>Montant DGI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vehiclesBody">
+                    </tbody>
+                </table>
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <p>📭 Aucun véhicule enregistré pour cette date</p>
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="button-group">
+                <button class="btn-export" onclick="exportDailyReportCSV()">📥 Exporter CSV</button>
+                <button class="btn-print" onclick="window.print()">🖨️ Imprimer Rapport</button>
+            </div>
+        </div>
+
+        <!-- Message de notification -->
+        <div class="notification" id="notification"></div>
+    </div>
+
+    <script src="djo.js"></script>
+    <script>
+        let dailyRecords = [];
+
+        // Initialisation au démarrage
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vérifier et afficher les infos utilisateur
+            checkUserConnected();
+            displayUserInfo();
+
+            // Initialiser la date à aujourd'hui
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateFilter').value = today;
+
+            // Charger et afficher le rapport du jour
+            filterByDate();
+        });
+
+        function filterByDate() {
+            const dateFilter = document.getElementById('dateFilter').value;
+            if (!dateFilter) {
+                dateFilter = new Date().toISOString().split('T')[0];
+            }
+
+            const allRecords = getAllRecords();
+
+            // Filtrer les enregistrements par date
+            dailyRecords = allRecords.filter(record => {
+                const recordDate = new Date(record.date).toISOString().split('T')[0];
+                return recordDate === dateFilter;
+            });
+
+            // Trier par heure
+            dailyRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            // Afficher le rapport
+            displayDailyReport(dateFilter);
+            calculateDailyStats();
+            displayVehiclesTable();
+        }
+
+        function resetToToday() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateFilter').value = today;
+            filterByDate();
+        }
+
+        function displayDailyReport(date) {
+            const dateObj = new Date(date + 'T00:00:00');
+            const options = {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            };
+            const dateStr = dateObj.toLocaleDateString('fr-FR', options);
+            document.getElementById('reportDate').textContent = dateStr;
+        }
+
+        function calculateDailyStats() {
+            const totalVehicles = dailyRecords.length;
+            document.getElementById('totalVehicles').textContent = totalVehicles;
+
+            if (totalVehicles === 0) {
+                document.getElementById('totalAmount').textContent = '0 $';
+                document.getElementById('averageAmount').textContent = '0 $';
+                document.getElementById('dominantType').textContent = '-';
+                document.getElementById('dominantBrand').textContent = '-';
+                document.getElementById('topMerchandise').textContent = '-';
+                document.getElementById('numCamionTypes').textContent = '0';
+                return;
+            }
+
+            // Montant total
+            const totalAmount = dailyRecords.reduce((sum, r) => sum + r.montantDGI, 0);
+            document.getElementById('totalAmount').textContent = totalAmount.toFixed(2) + ' $';
+
+            // Montant moyen
+            const averageAmount = totalAmount / totalVehicles;
+            document.getElementById('averageAmount').textContent = averageAmount.toFixed(2) + ' $';
+
+            // Type de camion dominant
+            const typeCounts = {};
+            dailyRecords.forEach(r => {
+                typeCounts[r.typeCamion] = (typeCounts[r.typeCamion] || 0) + 1;
+            });
+            const dominantType = Object.keys(typeCounts).reduce((a, b) => typeCounts[a] > typeCounts[b] ? a : b);
+            document.getElementById('dominantType').textContent = dominantType;
+            document.getElementById('numCamionTypes').textContent = Object.keys(typeCounts).length;
+
+            // Marque dominante
+            const brandCounts = {};
+            dailyRecords.forEach(r => {
+                brandCounts[r.marqueVehicule] = (brandCounts[r.marqueVehicule] || 0) + 1;
+            });
+            const dominantBrand = Object.keys(brandCounts).reduce((a, b) => brandCounts[a] > brandCounts[b] ? a : b);
+            document.getElementById('dominantBrand').textContent = dominantBrand;
+
+            // Marchandise la plus fréquente
+            const marchandiseCounts = {};
+            dailyRecords.forEach(r => {
+                marchandiseCounts[r.typeMarchandise] = (marchandiseCounts[r.typeMarchandise] || 0) + 1;
+            });
+            const topMarchandise = Object.keys(marchandiseCounts).reduce((a, b) => marchandiseCounts[a] > marchandiseCounts[b] ? a : b);
+            document.getElementById('topMerchandise').textContent = topMarchandise;
+        }
+
+        function displayVehiclesTable() {
+            const tableBody = document.getElementById('vehiclesBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (dailyRecords.length === 0) {
+                tableBody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            tableBody.innerHTML = dailyRecords.map((record, index) => {
+                const date = new Date(record.date);
+                const timeStr = date.toLocaleTimeString('fr-FR', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                return `
+                    <tr>
+                        <td>${timeStr}</td>
+                        <td><strong>${record.numeroPlaque}</strong></td>
+                        <td>${record.typeCamion}</td>
+                        <td>${record.marqueVehicule}</td>
+                        <td>${record.typeMarchandise}</td>
+                        <td>${record.nomDeclarant}</td>
+                        <td>${record.montantDGI.toFixed(2)} $</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function exportDailyReportCSV() {
+            if (dailyRecords.length === 0) {
+                showNotification('⚠️ Aucun véhicule à exporter pour cette date', true);
+                return;
+            }
+
+            const dateFilter = document.getElementById('dateFilter').value;
+            const dateObj = new Date(dateFilter + 'T00:00:00');
+            const options = {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            };
+            const dateStr = dateObj.toLocaleDateString('fr-FR', options);
+
+            const headers = ['Heure', 'Plaque', 'Type Camion', 'Marque', 'Marchandise', 'Provenance', 'Destination', 'Déclarant', 'Montant DGI'];
+
+            const csvContent = [
+                `Rapport Quotidien - ${dateStr}`,
+                `Total Véhicules: ${dailyRecords.length}`,
+                `Montant Total: ${dailyRecords.reduce((sum, r) => sum + r.montantDGI, 0).toFixed(2)} $`,
+                '',
+                headers.join(','),
+                ...dailyRecords.map(r => {
+                    const date = new Date(r.date);
+                    const timeStr = date.toLocaleTimeString('fr-FR', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    return [
+                        timeStr,
+                        r.numeroPlaque,
+                        r.typeCamion,
+                        r.marqueVehicule,
+                        r.typeMarchandise,
+                        r.provenance,
+                        r.destination,
+                        r.nomDeclarant,
+                        r.montantDGI.toFixed(2)
+                    ].map(field => `"${field}"`).join(',');
+                })
+            ].join('\n');
+
+            const blob = new Blob([csvContent], {
+                type: 'text/csv;charset=utf-8;'
+            });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `rapport_${dateFilter}.csv`);
+            link.click();
+
+            showNotification('✓ Rapport CSV exporté avec succès', false);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BK Service - Enregistrements</title>
+    <link rel="stylesheet" href="djo.css">
+    <style>
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .dashboard-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dashboard-header h1 {
+            color: #333;
+            margin: 0;
+        }
+        
+        .button-nav {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .btn-back {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .btn-back:hover {
+            background: #764ba2;
+        }
+        
+        .logout-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .logout-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .filters-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .filters-container select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            margin: 0 0 10px 0;
+            font-size: 0.9em;
+        }
+        
+        .stat-card .value {
+            color: #667eea;
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        
+        .table-container h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        .empty-state p {
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+        
+        .btn-export {
+            background: #4caf50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .btn-export:hover {
+            background: #45a049;
+        }
+        
+        .btn-delete {
+            background: #f44336;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        
+        .btn-delete:hover {
+            background: #d32f2f;
+        }
+        
+        .month-year {
+            color: #666;
+            font-size: 0.9em;
+            display: block;
+            margin-top: 5px;
+        }
+        
+        .print-section {
+            display: none;
+        }
+        
+        @media print {
+            .filters-container,
+            .button-nav,
+            .logout-btn,
+            .btn-delete {
+                display: none;
+            }
+            .print-section {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            .filters-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            table {
+                font-size: 0.9em;
+            }
+            th,
+            td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1>📊 Enregistrements des Camions</h1>
+                <p style="color: #666; margin-top: 5px;">Gestion mensuelle et statistiques</p>
+            </div>
+            <div class="button-nav">
+                <a href="accueil.html" class="btn-back">← Retour à l'Accueil</a>
+                <a href="rapport.html" class="btn-back" style="background: #ff9800;">📊 Rapport Quotidien</a>
+                <button class="logout-btn" onclick="logout()">Se Déconnecter</button>
+            </div>
+        </div>
+
+        <!-- Filtres -->
+        <div class="filters-container">
+            <label for="monthFilter">Filtrer par Mois:</label>
+            <select id="monthFilter" onchange="filterByMonth()">
+                <option value="">-- Tous les mois --</option>
+            </select>
+
+            <label for="yearFilter">Filtrer par Année:</label>
+            <select id="yearFilter" onchange="filterByMonth()">
+                <option value="">-- Toutes les années --</option>
+            </select>
+
+            <button class="btn-export" onclick="exportToCSV()">📥 Exporter en CSV</button>
+            <button class="btn-export" style="background: #2196F3;" onclick="window.print()">🖨️ Imprimer</button>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3>Total Camions</h3>
+                <div class="value" id="totalCamions">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Montant Total DGI</h3>
+                <div class="value" id="totalMontant">0 $</div>
+            </div>
+            <div class="stat-card">
+                <h3>Type Dominant</h3>
+                <div class="value" id="typeDominant">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Marchandise Top</h3>
+                <div class="value" id="marchandiseTop">-</div>
+            </div>
+        </div>
+
+        <!-- Tableau des enregistrements -->
+        <div class="table-container">
+            <h2>📋 Détail des Enregistrements</h2>
+            <button class="btn-export" onclick="handleDeleteAll()" style="background: #ff9800;">🗑️ Supprimer Tous</button>
+            <table id="recordsTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Plaque</th>
+                        <th>Type Camion</th>
+                        <th>Marque</th>
+                        <th>Marchandise</th>
+                        <th>Provenance</th>
+                        <th>Destination</th>
+                        <th>Numéro E</th>
+                        <th>Déclarant</th>
+                        <th>Montant DGI</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsBody">
+                </tbody>
+            </table>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <p>📭 Aucun enregistrement trouvé</p>
+                <p><a href="accueil.html" style="color: #667eea;">Ajouter un nouveau camion</a></p>
+            </div>
+        </div>
+
+        <!-- Message de notification -->
+        <div class="notification" id="notification"></div>
+    </div>
+
+    <script src="djo.js"></script>
+    <script>
+        let allRecords = [];
+
+        // Initialisation au démarrage
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vérifier et afficher les infos utilisateur
+            checkUserConnected();
+            displayUserInfo();
+
+            // Charger et afficher les enregistrements
+            loadRecords();
+            populateFilterOptions();
+            displayRecords(allRecords);
+            calculateStats(allRecords);
+        });
+
+        function loadRecords() {
+            allRecords = getAllRecords();
+        }
+
+        function displayRecords(records) {
+            const tableBody = document.getElementById('recordsBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (records.length === 0) {
+                tableBody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            tableBody.innerHTML = records.map(record => {
+                const date = new Date(record.date);
+                const dateStr = date.toLocaleDateString('fr-FR');
+
+                return `
+                    <tr>
+                        <td>${dateStr}</td>
+                        <td><strong>${record.numeroPlaque}</strong></td>
+                        <td>${record.typeCamion}</td>
+                        <td>${record.marqueVehicule}</td>
+                        <td>${record.typeMarchandise}</td>
+                        <td>${record.provenance}</td>
+                        <td>${record.destination}</td>
+                        <td>${record.numeroE}</td>
+                        <td>${record.nomDeclarant}</td>
+                        <td>${record.montantDGI.toFixed(2)} $</td>
+                        <td>
+                            <button class="btn-delete" onclick="deleteRecord(${record.id})">Supprimer</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterByMonth() {
+            const monthFilter = document.getElementById('monthFilter').value;
+            const yearFilter = document.getElementById('yearFilter').value;
+
+            let filtered = allRecords;
+
+            if (monthFilter || yearFilter) {
+                filtered = allRecords.filter(record => {
+                    const date = new Date(record.date);
+                    const recordMonth = String(date.getMonth() + 1).padStart(2, '0');
+                    const recordYear = date.getFullYear();
+
+                    let match = true;
+
+                    if (monthFilter && recordMonth !== monthFilter) {
+                        match = false;
+                    }
+
+                    if (yearFilter && recordYear !== parseInt(yearFilter)) {
+                        match = false;
+                    }
+
+                    return match;
+                });
+            }
+
+            displayRecords(filtered);
+            calculateStats(filtered);
+        }
+
+        function populateFilterOptions() {
+            const months = new Set();
+            const years = new Set();
+
+            allRecords.forEach(record => {
+                const date = new Date(record.date);
+                months.add(String(date.getMonth() + 1).padStart(2, '0'));
+                years.add(date.getFullYear());
+            });
+
+            const monthSelect = document.getElementById('monthFilter');
+            const yearSelect = document.getElementById('yearFilter');
+
+            Array.from(months).sort().forEach(month => {
+                const option = document.createElement('option');
+                option.value = month;
+                const monthName = new Date(2000, parseInt(month) - 1).toLocaleDateString('fr-FR', {
+                    month: 'long'
+                });
+                option.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+                monthSelect.appendChild(option);
+            });
+
+            Array.from(years).sort().reverse().forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            });
+        }
+
+        function calculateStats(records) {
+            // Total camions
+            document.getElementById('totalCamions').textContent = records.length;
+
+            // Total montant
+            const totalMontant = records.reduce((sum, r) => sum + r.montantDGI, 0);
+            document.getElementById('totalMontant').textContent = totalMontant.toFixed(2) + ' $';
+
+            // Type de camion dominant
+            if (records.length > 0) {
+                const typeCounts = {};
+                records.forEach(r => {
+                    typeCounts[r.typeCamion] = (typeCounts[r.typeCamion] || 0) + 1;
+                });
+                const typeDominant = Object.keys(typeCounts).reduce((a, b) => typeCounts[a] > typeCounts[b] ? a : b);
+                document.getElementById('typeDominant').textContent = typeDominant;
+
+                // Marchandise plus fréquente
+                const marchandiseCounts = {};
+                records.forEach(r => {
+                    marchandiseCounts[r.typeMarchandise] = (marchandiseCounts[r.typeMarchandise] || 0) + 1;
+                });
+                const marchandiseTop = Object.keys(marchandiseCounts).reduce((a, b) => marchandiseCounts[a] > marchandiseCounts[b] ? a : b);
+                document.getElementById('marchandiseTop').textContent = marchandiseTop;
+            }
+        }
+
+        function deleteRecord(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cet enregistrement?')) {
+                deleteRecordById(id); // Appel à la fonction centrale
+                allRecords = getAllRecords(); // Recharger
+                showNotification('✓ Enregistrement supprimé', false);
+                filterByMonth();
+            }
+        }
+
+        function handleDeleteAll() {
+            if (confirm('Êtes-vous vraiment sûr de vouloir supprimer TOUS les enregistrements? ⚠️')) {
+                clearAllRecords(); // Appel à la fonction centrale
+                allRecords = [];
+                showNotification('✓ Tous les enregistrements ont été supprimés', false);
+                filterByMonth();
+            }
+        }
+
+        function exportToCSV() {
+            const records = allRecords;
+
+            if (records.length === 0) {
+                showNotification('⚠️ Aucun enregistrement à exporter', true);
+                return;
+            }
+
+            const headers = ['Date', 'Plaque', 'Type Camion', 'Marque', 'Marchandise', 'Provenance', 'Destination', 'Numéro E', 'Déclarant', 'Exportateur', 'Téléphone', 'Montant DGI'];
+
+            const csvContent = [
+                headers.join(','),
+                ...records.map(r => {
+                    const date = new Date(r.date).toLocaleDateString('fr-FR');
+                    return [
+                        date,
+                        r.numeroPlaque,
+                        r.typeCamion,
+                        r.marqueVehicule,
+                        r.typeMarchandise,
+                        r.provenance,
+                        r.destination,
+                        r.numeroE,
+                        r.nomDeclarant,
+                        r.nomExportateur,
+                        r.numeroTelephone,
+                        r.montantDGI
+                    ].map(field => `"${field}"`).join(',');
+                })
+            ].join('\n');
+
+            const blob = new Blob([csvContent], {
+                type: 'text/csv'
+            });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `enregistrements_bk_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+
+            showNotification('✓ Fichier CSV exporté', false);
+        }
+    </script>
+</body>
+
+</html>

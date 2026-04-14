@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BK Service - Accueil</title>
+    <link rel="stylesheet" href="djo.css">
+    <style>
+        .dashboard {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .dashboard-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dashboard-header h1 {
+            color: #333;
+            margin: 0;
+        }
+        
+        .user-info {
+            text-align: right;
+        }
+        
+        .user-info p {
+            color: #666;
+            margin: 5px 0;
+        }
+        
+        .logout-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+        
+        .logout-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .form-title {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .form-grid.full {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-reset {
+            background: #f0f0f0;
+            color: #333;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-records {
+            background: #4caf50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: auto;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-records:hover {
+            background: #45a049;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .user-info {
+                text-align: left;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1>🚚 BK Service - Gestion des Camions</h1>
+                <p style="color: #666; margin-top: 5px;">La droiture et le chemin du succès</p>
+            </div>
+            <div class="user-info">
+                <p><strong>Connecté :</strong> <span id="userName"></span></p>
+                <p><strong>Date :</strong> <span id="currentDate"></span></p>
+                <a href="rapport.html" style="background: #ff9800; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none; font-weight: 600; display: inline-block; margin-right: 10px;">📊 Rapport Quotidien</a>
+                <a href="enregistrement.html" style="background: #4caf50; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none; font-weight: 600; display: inline-block; margin-right: 10px;">📋 Tous les Enregistrements</a>
+                <button class="logout-btn" onclick="logout()">Se Déconnecter</button>
+            </div>
+        </div>
+
+        <!-- Formulaire -->
+        <div class="form-container">
+            <h2 class="form-title">📋 Enregistrement de Camion</h2>
+            <form id="caminForm" onsubmit="handleCamionSubmit(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="numeroPlaque">Numéro de Plaque *</label>
+                        <input type="text" id="numeroPlaque" name="numeroPlaque" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="typeMarchandise">Type de Marchandise *</label>
+                        <input type="text" id="typeMarchandise" name="typeMarchandise" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="provenance">Provenance (Lieu d'origine) *</label>
+                        <input type="text" id="provenance" name="provenance" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="destination">Destination (Où il va) *</label>
+                        <input type="text" id="destination" name="destination" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="numeroE">Numéro d'Exonération (E) *</label>
+                        <input type="text" id="numeroE" name="numeroE" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dateNumeroE">Date du Numéro E *</label>
+                        <input type="date" id="dateNumeroE" name="dateNumeroE" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nomDeclarant">Nom du Déclarant *</label>
+                        <input type="text" id="nomDeclarant" name="nomDeclarant" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nomExportateur">Nom de l'Exportateur *</label>
+                        <input type="text" id="nomExportateur" name="nomExportateur" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="numeroTelephone">Numéro de Téléphone *</label>
+                        <input type="tel" id="numeroTelephone" name="numeroTelephone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="montantDGI">Montant Payé à la DGI *</label>
+                        <input type="number" id="montantDGI" name="montantDGI" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="typeCamion">Type de Camion *</label>
+                        <select id="typeCamion" name="typeCamion" required>
+                            <option value="">-- Sélectionner --</option>
+                            <option value="Camion 10 roues">Camion 10 roues</option>
+                            <option value="Camion 6 roues">Camion 6 roues</option>
+                            <option value="Camion bâché">Camion bâché</option>
+                            <option value="Camion citerne">Camion citerne</option>
+                            <option value="Camion frigorifique">Camion frigorifique</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="marqueVehicule">Marque du Véhicule *</label>
+                        <select id="marqueVehicule" name="marqueVehicule" required>
+                            <option value="">-- Sélectionner --</option>
+                            <option value="Mercedes-Benz">Mercedes-Benz</option>
+                            <option value="Volvo">Volvo</option>
+                            <option value="Scania">Scania</option>
+                            <option value="Carter">Carter</option>
+                            <option value="Iveco">Iveco</option>
+                            <option value="MAN">MAN</option>
+                            <option value="Hino">Hino</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="observations">Observations</label>
+                        <textarea id="observations" name="observations" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-submit">✓ Enregistrer</button>
+                    <button type="reset" class="btn-reset">Réinitialiser</button>
+                    <a href="enregistrement.html" class="btn-records">📊 Voir les Enregistrements</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Message de notification -->
+        <div class="notification" id="notification"></div>
+    </div>
+
+    <script src="djo.js"></script>
+    <script>
+        // Initialisation au démarrage
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vérifier que l'utilisateur est connecté
+            checkUserConnected();
+
+            // Afficher les infos utilisateur
+            displayUserInfo();
+        });
+
+        // Gérer la soumission du formulaire
+        function handleCamionSubmit(event) {
+            event.preventDefault();
+
+            // Récupérer toutes les valeurs du formulaire
+            const formData = {
+                id: Date.now(),
+                date: new Date().toISOString(),
+                numeroPlaque: document.getElementById('numeroPlaque').value.trim(),
+                typeMarchandise: document.getElementById('typeMarchandise').value.trim(),
+                provenance: document.getElementById('provenance').value.trim(),
+                destination: document.getElementById('destination').value.trim(),
+                numeroE: document.getElementById('numeroE').value.trim(),
+                dateNumeroE: document.getElementById('dateNumeroE').value,
+                nomDeclarant: document.getElementById('nomDeclarant').value.trim(),
+                nomExportateur: document.getElementById('nomExportateur').value.trim(),
+                numeroTelephone: document.getElementById('numeroTelephone').value.trim(),
+                montantDGI: parseFloat(document.getElementById('montantDGI').value),
+                typeCamion: document.getElementById('typeCamion').value,
+                marqueVehicule: document.getElementById('marqueVehicule').value,
+                observations: document.getElementById('observations').value.trim()
+            };
+
+            // Sauvegarder le nouvel enregistrement
+            saveRecord(formData);
+
+            // Afficher notification
+            showNotification('✓ Camion enregistré avec succès!', false);
+
+            // Réinitialiser le formulaire
+            document.getElementById('caminForm').reset();
+
+            // Rediriger vers la page d'enregistrements
+            setTimeout(() => {
+                window.location.href = 'enregistrement.html';
+            }, 1200);
+        }
+    </script>
+</body>
+
+</html>
